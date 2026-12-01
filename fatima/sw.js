@@ -6,6 +6,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.indexOf('versao.json') !== -1) return; // consulta de versao: sempre pela rede, sem guardar
+  if (e.request.url.indexOf('/fechamento/') !== -1) return; // dashboards do fechamento: nao guardar, para nao tomar o lugar do app salvo
   // a pagina (com ou sem ?v=) fica guardada em uma unica entrada, para nao acumular copias
   const k = e.request.mode === 'navigate' ? './' : e.request;
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(k, cp)); } return r; })
